@@ -34,10 +34,10 @@ The open network has eight routes; the shortest is 1,225 units. Dams can force a
 |---|---|---:|---:|---:|---:|---:|---:|
 | 1 | 9 / 0 / 0 / 0 / 0 / 0 | 1.65 | 666 | 0.95s | 27 | 80 | 107 |
 | 2 | 8 / 4 / 0 / 0 / 0 / 0 | 2.1 | 1,644 | 0.90s | 44 | 80 | 124 |
-| 3 | 9 / 6 / 0 / 0 / 1 / 0 | 2.45 | 2,620 | 0.85s | 61 | 80 | 141 |
+| 3 | 9 / 6 / 0 / 0 / 1 / 0 | 2.25 | 2,406 | 0.85s | 61 | 80 | 141 |
 | 4 | 7 / 8 / 5 / 0 / 1 / 0 | 2.65 | 6,332 | 0.80s | 105 | 80 | 185 |
-| 5 | 9 / 11 / 4 / 2 / 1 / 0 | 2.9 | 8,292 | 0.75s | 134 | 80 | 214 |
-| 6 | 12 / 12 / 5 / 2 / 2 / 1 | 3.2 | 11,062 | 0.70s | 172 | 80 | 252 |
+| 5 | 9 / 11 / 4 / 2 / 1 / 0 | 2.8 | 7,997 | 0.75s | 134 | 80 | 214 |
+| 6 | 12 / 12 / 5 / 2 / 2 / 1 | 3.15 | 10,896 | 0.70s | 172 | 80 | 252 |
 | 7 | 14 / 16 / 6 / 3 / 2 / 0 | 3.5 | 14,967 | 0.65s | 202 | 80 | 282 |
 | 8 | 16 / 19 / 7 / 3 / 3 / 1 | 3.75 | 18,903 | 0.60s | 247 | 80 | 327 |
 | 9 | 20 / 23 / 8 / 4 / 3 / 0 | 4.6 | 27,339 | 0.55s | 283 | 80 | 363 |
@@ -57,24 +57,24 @@ Dams cost 125 gold each and refund 81 on removal. At 3.57 times their former pri
 | Middle shortcut | (280, 358) | 276 (+22.5%) | 1,501 |
 | Lower shortcut | (430, 524) | 296 (+24.2%) | 1,521 |
 
-The initial shortest route is 1,225 units; all three dams restore the 2,333-unit main canal, an increase of 90.4%. Detours add independently. The network starts with eight simple routes. Each boat independently chooses the shortest available route with 75% probability, or the longest available route with 25% probability. That choice is kept when a dam reroutes it from its current position. A single remaining route is used by all boats. Airships keep their direct flight path.
+The initial shortest route is 1,225 units; all three dams restore the 2,333-unit main canal, an increase of 90.4%. Detours add independently. The network starts with eight simple routes. Every boat takes the shortest available route, including from its current position when dams change. Airships keep their direct flight path.
 
 Dam purchases validate the full network and each live boat. Complete blockades, trapped boats, and building through an occupied canal are rejected without charging gold. Live boats reroute from their current position. Ballistas target airships first, then the lowest-current-HP boat; remaining gate distance breaks ties. Cannons use remaining gate distance, and Freeze towers prefer unslowed enemies before using that distance priority.
 
 ## First ten waves
 
-Run `npm run balance` to reproduce these results. The simulator uses a seeded random source (seed 1 by default) so the 75/25 route choices are repeatable; live games use fresh random choices, so exact clear margins vary between runs. The two explicit purchase schedules are in scripts/balance.mjs. They begin with three crossbows for 195 of the starting 220 gold, buy the first dam before wave 4, and use it alone through wave 5. The other dams follow before waves 6 and 7. Purchases happen only between waves. Every purchase must succeed at its actual price; the simulator rejects unaffordable plans. No selling, mid-wave reinvestment, dynamic difficulty, stat overrides, or target micro is used. Combat runs at a fixed 1/60-second step, as in the browser. The first-ten-wave enemy counts, starting gold and 80-gold clear bonus are unchanged. Ballista and Cannon base damage are now 20 and 30, and Freeze slows by 50%. Added enemies replace selected existing spawns; Smugglers begin on wave 3, Ironclads on wave 5, and one airship appears on every even wave from wave 6 onward. The schedules upgrade a back-line Ballista and a Cannon on wave 7, then add Freeze on wave 8. Their second Cannon guards the eastern bend to finish heavy boats while Ballistas focus on airships and low-HP targets.
+Run `npm run balance` to reproduce these results. Routing is deterministic, so results are repeatable. The two explicit purchase schedules are in scripts/balance.mjs. They begin with three crossbows for 195 of the starting 220 gold, buy the first dam before wave 4, and use it alone through wave 5. The other dams follow before waves 6 and 7. Purchases happen only between waves. Every purchase must succeed at its actual price; the simulator rejects unaffordable plans. No selling, mid-wave reinvestment, dynamic difficulty, stat overrides, or target micro is used. Combat runs at a fixed 1/60-second step, as in the browser. The first-ten-wave enemy counts, starting gold and 80-gold clear bonus are unchanged. Ballista and Cannon base damage are now 20 and 30, and Freeze slows by 50%. Added enemies replace selected existing spawns; Smugglers begin on wave 3, Ironclads on wave 5, and one airship appears on every even wave from wave 6 onward. The schedules upgrade a back-line Ballista and a Cannon on wave 7, then add Freeze on wave 8. Their second Cannon guards the eastern bend to finish heavy boats while Ballistas focus on airships and low-HP targets.
 
 “Furthest” is the maximum fraction of a boat's own current route traversed during the wave. Reaching 100% means a leak. The opening uses the open network; routes lengthen as dams become affordable.
 
 | Wave | Upgrade finish: furthest | Extra frost: furthest | Escapes, both |
 |---|---:|---:|---:|
-| 1 | 44.4% | 44.4% | 0 |
-| 2 | 57.4% | 57.4% | 0 |
-| 3 | 68.2% | 68.2% | 0 |
-| 4 | 92.3% | 92.3% | 0 |
-| 5 | 82.1% | 82.1% | 0 |
-| 6 | 93.5% | 93.5% | 0 |
+| 1 | 51.4% | 51.4% | 0 |
+| 2 | 70.1% | 70.1% | 0 |
+| 3 | 89.3% | 89.3% | 0 |
+| 4 | 76.9% | 76.9% | 0 |
+| 5 | 92.1% | 92.1% | 0 |
+| 6 | 96.3% | 96.3% | 0 |
 | 7 | 93.0% | 93.0% | 0 |
 | 8 | 91.0% | 91.0% | 0 |
 | 9 | 90.2% | 90.2% | 0 |

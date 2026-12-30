@@ -1,4 +1,4 @@
-import {findRoutes,chooseRoute,routesFromPoint,locationOnNetwork,damSites,damCost} from './canals.js';
+import {findRoutes,routesFromPoint,locationOnNetwork,damSites,damCost} from './canals.js';
 import {weaponMount,muzzlePosition} from './tower-art.js';
 export const W=720, H=730;
 export const pathPoints=[[122,-30],[122,119],[578,119],[578,270],[142,270],[142,424],[578,424],[578,578],[357,578],[357,754]];
@@ -25,7 +25,7 @@ export const airRouteLength=Math.hypot(airRoute[1][0]-airRoute[0][0],airRoute[1]
 export function canTarget(type,enemy){return type!=='splash'||!enemy.flying;}
 export function hitDamage(enemy,damage,type){return damage*(type==='bolt'?(enemy.boltMultiplier??1):1);}
 
-export const balance={startingGold:220,clearBonus:80,hpMultipliers:[1.65,2.1,2.45,2.65,2.9,3.2,3.5,3.75,4.6,4.9]};
+export const balance={startingGold:220,clearBonus:80,hpMultipliers:[1.65,2.1,2.25,2.65,2.8,3.15,3.5,3.75,4.6,4.9]};
 function waveHpMultiplier(wave){return balance.hpMultipliers[Math.min(wave-1,balance.hpMultipliers.length-1)];}
 export function waveProfile(wave){
  const progression=wave-1,count=9+progression*3+Math.floor(progression*progression*.4);
@@ -52,7 +52,7 @@ export function position(distance,points=pathPoints){
  return {x:b[0],y:b[1],angle:Math.atan2(b[1]-a[1],b[0]-a[0])};
 }
 export class Game {
- constructor({random=Math.random}={}){this.random=random;this.gold=balance.startingGold;this.health=20;this.wave=0;this.kills=0;this.towers=[];this.dams=[];this.routes=findRoutes();this.enemies=[];this.projectiles=[];this.effects=[];this.queue=[];this.active=false;this.status='ready';this.time=0;this.lastId=0;this.notice='Build your first line of defence.';}
+ constructor(){this.gold=balance.startingGold;this.health=20;this.wave=0;this.kills=0;this.towers=[];this.dams=[];this.routes=findRoutes();this.enemies=[];this.projectiles=[];this.effects=[];this.queue=[];this.active=false;this.status='ready';this.time=0;this.lastId=0;this.notice='Build your first line of defence.';}
  build(site,type){const spec=towerTypes[type];if(!spec||!sites[site]||this.status==='lost')return false;if(this.towers.some(t=>t.site===site)){this.notice='That mooring already has a tower.';return false;}if(this.gold<spec.cost){this.notice='Not enough gold. Defeat raiders to earn more.';return false;}this.gold-=spec.cost;this.towers.push({site,type,level:1,cooldown:0,aim:-Math.PI/2});this.notice=spec.name+' built. Ready for the tide.';return true;}
  upgrade(tower){const cost=this.upgradeCost(tower);if(tower.level>=3||this.gold<cost||!this.towers.includes(tower)||this.status==='lost')return false;this.gold-=cost;tower.level++;this.notice=towerTypes[tower.type].name+' upgraded to level '+tower.level+'.';return true;}
  upgradeCost(tower){return Math.round(towerTypes[tower.type].cost*.75*tower.level);}
@@ -83,11 +83,11 @@ export class Game {
   this.notice='Dam removed. Canal reopened.';return true;
  }
  rerouteBoats(){
+  // Routes are sorted by length, so boats always follow the first one.
   this.routes=findRoutes(this.dams);
   for(const enemy of this.enemies){
    if(enemy.flying||enemy.hp<=0||enemy.escaped)continue;
-   enemy.routeRoll??=this.random();
-   const route=chooseRoute(routesFromPoint(enemy,this.dams),enemy.routeRoll);
+   const [route]=routesFromPoint(enemy,this.dams);
    if(route){enemy.routePoints=route.points;enemy.routeLength=route.length;enemy.distance=0;}
   }
  }
@@ -105,8 +105,8 @@ export class Game {
   this.effects=this.effects.filter(e=>(e.life-=dt)>0);
   while(this.queue.length&&this.queue[0].at<=this.time){
    const q=this.queue.shift(),k=enemyTypes[q.kind],hp=Math.round(k.hp*waveHpMultiplier(this.wave));
-   const id=++this.lastId,routeRoll=k.flying?0:this.random(),route=k.flying?{points:airRoute,length:airRouteLength}:chooseRoute(this.routes,routeRoll);
-   this.enemies.push({...k,hp,maxHp:hp,kind:q.kind,distance:0,slow:0,hit:0,id,routeRoll,routePoints:route.points,routeLength:route.length,...position(0,route.points)});
+   const id=++this.lastId,route=k.flying?{points:airRoute,length:airRouteLength}:this.routes[0];
+   this.enemies.push({...k,hp,maxHp:hp,kind:q.kind,distance:0,slow:0,hit:0,id,routePoints:route.points,routeLength:route.length,...position(0,route.points)});
   }
   for(const e of this.enemies){
    if(e.hp<=0||e.escaped)continue;

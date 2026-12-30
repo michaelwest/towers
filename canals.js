@@ -32,11 +32,6 @@ export function findRoutes(blocked=[],start='entry'){
  }
  visit(start,[start],0);routes.sort((a,b)=>a.length-b.length);cache.set(key,routes);return routes;
 }
-export function chooseRoute(routes,roll=Math.random()){
- if(!routes.length)return null;
- // Routes are sorted by length: 75% shortest, 25% longest still open.
- return roll<.75?routes[0]:routes.at(-1);
-}
 export function locationOnNetwork(point){
  const node=Object.entries(canalNodes).find(([,p])=>Math.hypot(p[0]-point.x,p[1]-point.y)<.01);
  if(node)return {node:node[0]};
